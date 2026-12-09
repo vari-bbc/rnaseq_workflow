@@ -526,7 +526,7 @@ make_volcano(as.data.frame(lfc_shrink),
 ### Heatmap
 
 Heatmaps are a common way to visualize the expression of genes across samples.
-Here, the top 20 genes (by absolute log2FoldChange) are selected and plotted,
+Here, the top 20 genes (by p-value) are selected and plotted,
 colored by group.
 
 ```{r heatmap, fig.width=6, fig.height=6}
@@ -540,8 +540,10 @@ mat <- t(scale(t(mat), scale=FALSE, center = TRUE))
 ht_col_annot <- as.data.frame(colData(top_se)[, columnToTest , drop=FALSE])
 
 group_lvls <- unique(ht_col_annot[[columnToTest]])
-ht_col_colors <- list(group=setNames(c("#440154FF","#2A788EFF", ggsci::pal_npg()(length(group_lvls)-2)),
-                                         nm=group_lvls))
+# name the colour list after the tested column so HeatmapAnnotation picks it up (was hard-coded to 'group')
+ht_col_colors <- setNames(list(setNames(c("#440154FF","#2A788EFF", ggsci::pal_npg()(length(group_lvls)-2)),
+                                        nm=group_lvls)),
+                          columnToTest)
 
 Heatmap(mat,
         name = "Mean-centered",
